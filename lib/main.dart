@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+import 'package:islami/ui/Home/Home_Screen.dart';
+import 'package:islami/ui/Start_screen/Start_Screen.dart';
+import 'package:islami/ui/sura_details/sura_details_screen.dart';
+
+void main() {
+  runApp(const islami());
+}
+
+class islami extends StatelessWidget {
+  const islami({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      routes: {
+        StartScreen.routeName :(context)=> StartScreen(),
+        HomeScreen.routeName :(context)=> HomeScreen(),
+        SuraDetailsScreen.routeName :(context)=> SuraDetailsScreen(),
+
+      },
+
+      initialRoute: StartScreen.routeName,
+    );
+  }
+}
