@@ -2,6 +2,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:islami/core/App_Color.dart';
 import 'package:islami/ui/Home/Home_Screen.dart';
+import 'package:islami/ui/info_screen/info_screen.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -16,7 +17,7 @@ class _StartScreenState extends State<StartScreen> {
   void initState() {
     super.initState();
 Future.delayed(Duration(seconds: 5),(){
-  Navigator.pushReplacementNamed(context, HomeScreen.routeName);
+  Navigator.pushReplacementNamed(context, InfoScreen.routeName);
 });
   }
   @override

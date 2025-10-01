@@ -5,6 +5,7 @@ import '../../core/App_Color.dart';
 
 class InfoScreen extends StatefulWidget {
   const InfoScreen({super.key});
+  static const String routeName = "Info Screen ";
 
   @override
   State<InfoScreen> createState() => _InfoScreen();
