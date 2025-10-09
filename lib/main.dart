@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:islami/ui/Home/Home_Screen.dart';
 import 'package:islami/ui/Start_screen/Start_Screen.dart';
+import 'package:islami/ui/hadeth_Details/hadeth_Details_Screen.dart';
 import 'package:islami/ui/info_screen/info_screen.dart';
 import 'package:islami/ui/sura_details/sura_details_screen.dart';
 
@@ -20,6 +21,8 @@ class islami extends StatelessWidget {
         InfoScreen.routeName :(context)=> InfoScreen(),
         HomeScreen.routeName :(context)=> HomeScreen(),
         SuraDetailsScreen.routeName :(context)=> SuraDetailsScreen(),
+        HadethDetailsScreen.routeName :(context)=> HadethDetailsScreen(),
+
 
       },
 

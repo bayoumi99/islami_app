@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:islami/core/App_Color.dart';
 import 'package:islami/model/sura_model.dart';
+import 'package:islami/ui/Home/Tabs/Quran_tab/most_Recent_Card.dart';
 import 'package:islami/ui/Home/Tabs/Quran_tab/sura_card.dart';
+import 'package:islami/ui/sura_details/sura_details_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/Text_style.dart';
 
@@ -15,6 +18,13 @@ class QuranTab extends StatefulWidget {
 class _QuranTabState extends State<QuranTab> {
 
   List<SuraModel> searchList = [];
+  List<SuraModel> mostRecent = [];
+
+  @override
+  void initState() {
+    _loadMostRecent();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,43 +91,82 @@ class _QuranTabState extends State<QuranTab> {
                 Expanded(
                   child: LayoutBuilder(builder: (context , constraints){
                     if(searchList.isEmpty){
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 16,),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text('Most Recent ',
-                                style: TextStyles.smallLabel(
-                                    textColor: AppColor.white)
-                            ),
+                      return CustomScrollView(
+                        slivers: [
+                          SliverToBoxAdapter(
+                        child: SizedBox(height: 16 ,),
                           ),
-                          SizedBox(height: 16,),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text('sura List',
-                                style: TextStyles.smallLabel(
-                                    textColor: AppColor.white)
-                            ),
-                          ),
-                          Expanded(
+                          if(mostRecent.isNotEmpty)
+                            SliverToBoxAdapter(
+                              child: SizedBox(
+                                height: 180,
                               child: ListView.separated(
-                                  padding: EdgeInsets.all(16),
-                                  itemBuilder: (context,index)=> SuraCard(sura:SuraModel.suraList[index]),
-                                  separatorBuilder: (_,_)=>Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Divider(indent: 40,endIndent: 40,),
-                                  ),
-                                  itemCount: SuraModel.suraList.length
+                                padding: EdgeInsets.all(16),
+                                scrollDirection: Axis.horizontal ,
+                                   itemBuilder: (context , index )=>MostRecentCard(sura:
+                                   mostRecent[index],
+                                     onSuraClick: onSuraClick,
+                                    ),
+                                  separatorBuilder: (context , index)=>SizedBox(width: 8.0, ),
+                                  itemCount: mostRecent.length,
+                              ),
+                              ),
+                            ),
 
-                              )
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                              child: SizedBox(height: 16 ,),
+                            ),
+                          ),
+
+                          SliverToBoxAdapter(
+                            child:
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                              child: Text('Most Recent ',
+                                  style: TextStyles.smallLabel(
+                                      textColor: AppColor.white)
+                              ),
+                            ),
+
+                          ),
+                          SliverToBoxAdapter(
+                            child: SizedBox(height: 16 ,),
+                          ),
+                          SliverToBoxAdapter(
+                            child:
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                              child: Text('sura List ',
+                                  style: TextStyles.smallLabel(
+                                      textColor: AppColor.white)
+                              ),
+                            ),
+
+                          ),
+                          SliverToBoxAdapter(
+                            child: SizedBox(height: 16 ,),
+                          ),
+                          SliverList.separated(
+                              itemBuilder: (context,index)=> Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                child: SuraCard(sura:SuraModel.suraList[index],
+                                  onSuraClick: onSuraClick,),
+                              ),
+                              separatorBuilder: (_,_)=>Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Divider(indent: 40,endIndent: 40,),
+                              ),
+                              itemCount: SuraModel.suraList.length
                           )
                         ],
                       );
                     }else{
                       return ListView.separated(
                           padding: EdgeInsets.all(16),
-                          itemBuilder: (context,index)=> SuraCard(sura: searchList[index]),
+                          itemBuilder: (context,index)=>
+                              SuraCard(sura: searchList[index],onSuraClick:onSuraClick ,),
                           separatorBuilder: (_,_)=>Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Divider(indent: 40,endIndent: 40,),
@@ -125,15 +174,10 @@ class _QuranTabState extends State<QuranTab> {
                           itemCount:searchList.length
 
                       );
-
                     }
-
-
-
                   }
                   ),
                 ),
-
               ],
              ),
           ),
@@ -148,11 +192,36 @@ if(input.isEmpty){
   searchList= SuraModel.suraList.where((e)=>  e.nameAR.contains(input)).toList();
   if(input.isEmpty){
     searchList= SuraModel.suraList.where((e)=>  e.nameEN.contains(input)).toList();
+  }
+  }
+setState(() {});
+  }
+  Future<void> _loadMostRecent() async {
+    mostRecent=[];
+    SharedPreferences  preferences = await SharedPreferences.getInstance();
+    var mostRecentList = preferences.getStringList('mostRecent')??[];
+    for(String suraNumber in mostRecentList){
+      var number = int.parse(suraNumber);
+      mostRecent.add(SuraModel.suraList[(number-1)]);
+    }
+    setState(() {});
+    Future<void> storeSuraId(int suraNamber) async {
+      SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+      var mostRecent = sharedPreferences.getStringList("mostRecent") ?? [];
+      if(mostRecent!.contains(suraNamber.toString())){
+        mostRecent.removeWhere((e)=> e == suraNamber.toString());
+      }
+      mostRecent =[suraNamber.toString(),...mostRecent];
+      await sharedPreferences.setStringList('mostRecent', mostRecent);
+    }
+  }
 
-  }
-  }
-setState(() {
+    onSuraClick(SuraModel sura) {
+      storeSuraId(sura.suraNamber);
+      Navigator.pushReplacementNamed(context,
+          SuraDetailsScreen.routeName , arguments: sura);
+  } 
+}
 
-});
-  }
+void storeSuraId(int suraNamber) {
 }

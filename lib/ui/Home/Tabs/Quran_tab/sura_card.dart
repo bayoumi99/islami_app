@@ -7,14 +7,16 @@ import '../../../../core/Text_style.dart';
 import '../../../sura_details/sura_details_screen.dart';
 
 class SuraCard extends StatelessWidget {
-  const SuraCard({super.key, required this.sura});
-final SuraModel sura;
+  final SuraModel sura;
+  final Function(SuraModel) onSuraClick;
+
+  const SuraCard({super.key, required this.sura ,required this.onSuraClick});
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: (){
-        storeSuraId(sura.suraNamber);
-        Navigator.pushReplacementNamed(context, SuraDetailsScreen.routeName , arguments: sura);
+        onSuraClick(sura);
       },
       child: Row(
         children: [
@@ -49,7 +51,6 @@ final SuraModel sura;
           Text(sura.nameAR ,
             style: TextStyles.smallLabel(
             textColor: AppColor.white,)
-      
       )
         ],
       ),
@@ -57,5 +58,3 @@ final SuraModel sura;
   }
 }
 
-void storeSuraId(int suraNamber) {
-}
